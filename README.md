@@ -27,5 +27,19 @@ CrisisConnect is built for maximum performance and resilience during crises, uti
 *   **Vanilla JavaScript** for dynamic DOM manipulation and mock data simulation
 *   **FontAwesome** for scalable iconography
 
+## 🚀 How to Run Locally
+
+Since this is a lightweight frontend application, no complex server setup is required.
+
+1.  Clone this repository:
+    ```bash
+    git clone https://github.com/your-username/crisisconnect.git
+    ```
+2.  Navigate to the project folder:
+    ```bash
+    cd crisisconnect
+    ```
+3.  Simply double-click `index.html` to open it in your default web browser!
+
 ## 💡 Hackathon Demo Notes
 *The live data feed and GPS detection in this repository are simulated for demonstration purposes to showcase the UI/UX flow of the command center during an active crisis scenario.*

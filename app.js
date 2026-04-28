@@ -257,33 +257,83 @@ function setupEventListeners() {
         });
     });
 
-    // Handle SOS Submission
-    sosForm.addEventListener('submit', (e) => {
+    // Handle SOS Submission with Google Gemini API Auto-Triage
+    sosForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         
-        const type = selectedTypeInput.value;
+        const originalType = selectedTypeInput.value;
         const loc = document.getElementById('location-input').value || 'Unknown Location';
         const desc = document.getElementById('description-input').value || 'Citizen SOS received via mobile portal. Immediate response requested.';
         
+        const submitBtn = sosForm.querySelector('.submit-btn');
+        const originalText = submitBtn.innerHTML;
+        
+        // Show AI Loading State
+        submitBtn.innerHTML = '<i class="fa-solid fa-brain"></i> Gemini AI Triaging...';
+        submitBtn.style.background = 'var(--accent-purple)';
+        submitBtn.style.opacity = '0.8';
+        submitBtn.disabled = true;
+
+        let finalType = originalType;
+        let finalSeverity = 'critical';
+        let aiVerified = false;
+
+        try {
+            // Using the API Key provided by the user
+            const API_KEY = 'AIzaSyCq_x47Q8z5KqotbMaAcF_pNnJrTSM7anU';
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+            
+            const prompt = `You are an AI emergency triage system. Analyze this emergency report: "${desc}". Categorize the emergency type as EXACTLY one of these four words: medical, fire, police, rescue. Categorize the severity as EXACTLY one of these two words: critical, warning. Return the result strictly as a JSON object like this: {"type": "fire", "severity": "critical"}. Do not include markdown formatting or backticks. Just the raw JSON.`;
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
+
+            if(response.ok) {
+                const data = await response.json();
+                const aiResponseText = data.candidates[0].content.parts[0].text.trim();
+                
+                // Clean markdown from Gemini response if present
+                const cleanedText = aiResponseText.replace(/```json/g, '').replace(/```/g, '').trim();
+                const aiData = JSON.parse(cleanedText);
+                
+                if (aiData.type && ['medical', 'fire', 'police', 'rescue'].includes(aiData.type)) {
+                    finalType = aiData.type;
+                }
+                if (aiData.severity && ['critical', 'warning'].includes(aiData.severity)) {
+                    finalSeverity = aiData.severity;
+                }
+                aiVerified = true;
+                console.log("Gemini Auto-Triage Successful:", aiData);
+            } else {
+                console.error("Gemini API Error:", response.status);
+            }
+        } catch (error) {
+            console.error("Failed to connect to Gemini API", error);
+        }
+
         const newSOS = {
-            type: type,
-            severity: 'critical', // Citizen SOS usually treated as critical until verified
+            type: finalType,
+            severity: finalSeverity,
             loc: loc,
-            desc: desc,
+            desc: desc + (aiVerified ? ` <br><br><span style="color:var(--accent-cyan); font-size:0.8rem;"><i class="fa-solid fa-robot"></i> Google Gemini Verified</span>` : ''),
             time: 'Just now'
         };
         
         // Update Dashboard
         addAlertToFeed(newSOS, true);
-        addMarkerToMap(type);
+        addMarkerToMap(finalType);
         updateActiveCrisesCount();
         
         // Show success state
-        const submitBtn = sosForm.querySelector('.submit-btn');
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> SOS Sent Successfully!';
+        submitBtn.innerHTML = '<i class="fa-solid fa-check"></i> SOS Sent & Triaged!';
         submitBtn.style.background = '#00e5ff';
         submitBtn.style.color = '#000';
+        submitBtn.style.opacity = '1';
         
         setTimeout(() => {
             sosModal.classList.remove('active');
@@ -292,6 +342,7 @@ function setupEventListeners() {
             submitBtn.innerHTML = originalText;
             submitBtn.style.background = '';
             submitBtn.style.color = '';
+            submitBtn.disabled = false;
             typeBtns.forEach(b => b.classList.remove('selected'));
             typeBtns[0].classList.add('selected');
             selectedTypeInput.value = 'medical';
