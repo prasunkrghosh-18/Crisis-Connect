@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrisisConnect - Accelerated Emergency Response</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo-container">
+                <div class="logo-icon">C</div>
+                <div class="logo-text text-gradient">CrisisConnect</div>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="nav-item active" data-target="view-dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-target="view-live-map">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Live Map</span>
+                </li>
+                <li class="nav-item" data-target="view-dispatches">
+                    <i class="fa-solid fa-truck-medical"></i>
+                    <span>Active Dispatches</span>
+                </li>
+                <li class="nav-item" data-target="view-analytics">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Analytics</span>
+                </li>
+                <li class="nav-item" data-target="view-about">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>About Project</span>
+                </li>
+                <li class="nav-item" style="margin-top: auto;" data-target="view-settings">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header glass-panel">
+                <div class="header-left">
+                    <div class="status-badge">
+                        <div class="pulse-dot"></div>
+                        SYSTEM ACTIVE: SECTOR 7G
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="system-time" id="system-time">00:00:00</div>
+                    <div class="user-profile" style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-cyan); display: flex; align-items:center; justify-content:center; color:#000; font-weight:bold;">
+                        OP
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid" id="view-dashboard">
+                <!-- Stats -->
+                <div class="stat-card glass-panel critical fade-in" style="animation-delay: 0.1s;">
+                    <div class="stat-title">Active Crises</div>
+                    <div class="stat-value text-red" id="stat-active-crises">14</div>
+                    <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +3 in last hour</div>
+                </div>
+                <div class="stat-card glass-panel fade-in" style="animation-delay: 0.2s;">
+                    <div class="stat-title">Units Deployed</div>
+                    <div class="stat-value">42</div>
+                    <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +12 recently</div>
+                </div>
+                <div class="stat-card glass-panel warning fade-in" style="animation-delay: 0.3s;">
+                    <div class="stat-title">Avg Response Time</div>
+                    <div class="stat-value text-yellow">4m 12s</div>
+                    <div class="stat-trend down"><i class="fa-solid fa-arrow-trend-down"></i> -30s vs yesterday</div>
+                </div>
+                <div class="stat-card glass-panel fade-in" style="animation-delay: 0.4s;">
+                    <div class="stat-title">Citizens Rescued</div>
+                    <div class="stat-value text-cyan">1,204</div>
+                    <div class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +89 today</div>
+                </div>
+
+                <!-- Main Map -->
+                <div class="map-container glass-panel fade-in" style="animation-delay: 0.5s;">
+                    <div id="map-bg-layer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #10141d url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2074&auto=format&fit=crop') center/cover no-repeat; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);"></div>
+                    <div class="map-overlay"></div>
+                    
+                    <!-- Interactive map content -->
+                    <div class="map-content">
+                        <div class="map-controls">
+                            <button class="map-btn" id="map-zoom-in" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+                            <button class="map-btn" id="map-zoom-out" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+                            <button class="map-btn" id="map-recenter" title="Recenter Map"><i class="fa-solid fa-crosshairs"></i></button>
+                        </div>
+                        
+                        <!-- Map Markers (Simulated) -->
+                        <div class="map-marker marker-1">!</div>
+                        <div class="map-marker marker-2" style="top: 45%; left: 55%;">!</div>
+                        <div class="map-marker marker-1" style="top: 20%; left: 70%;">!</div>
+                        <div class="map-marker marker-3" style="top: 60%; left: 30%; background: var(--accent-purple); box-shadow: 0 0 15px rgba(157, 78, 221, 0.4);">!</div>
+                        <div id="dynamic-markers"></div>
+                    </div>
+                </div>
+
+                <!-- Live Feed -->
+                <div class="alerts-feed glass-panel fade-in" style="animation-delay: 0.6s;">
+                    <div class="feed-header">
+                        Live SOS Feed
+                        <span style="font-size: 0.8rem; background: rgba(0,229,255,0.1); color: var(--accent-cyan); padding: 0.2rem 0.6rem; border-radius: 12px;">AI Filtered</span>
+                    </div>
+                    <div class="feed-list" id="feed-list">
+                        <!-- Alert Items injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Map View -->
+            <div id="view-live-map" class="dashboard-grid hidden" style="height: calc(100vh - 120px); grid-template-columns: 1fr;">
+                <div class="map-container glass-panel fade-in" style="height: 100%; grid-column: 1;">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #10141d url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2074&auto=format&fit=crop') center/cover no-repeat;"></div>
+                    <div class="map-overlay" style="background: rgba(9, 10, 15, 0.4);"></div>
+                    <div class="map-content">
+                        <div class="map-controls">
+                            <button class="map-btn"><i class="fa-solid fa-layer-group"></i></button>
+                            <button class="map-btn"><i class="fa-solid fa-filter"></i></button>
+                        </div>
+                        <div class="map-marker marker-1" style="top: 30%; left: 40%; width: 30px; height: 30px; font-size: 14px;">!</div>
+                        <div class="map-marker marker-2" style="top: 50%; left: 60%; width: 30px; height: 30px; font-size: 14px;">!</div>
+                        <div class="map-marker marker-1" style="top: 20%; left: 70%; width: 30px; height: 30px; font-size: 14px;">!</div>
+                        
+                        <!-- UI Overlay card -->
+                        <div class="glass-panel" style="position: absolute; bottom: 20px; left: 20px; width: 300px; padding: 1.5rem;">
+                            <h3 style="margin-bottom: 1rem; font-size: 1.1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">Active Sectors</h3>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;"><span class="text-red"><i class="fa-solid fa-location-crosshairs"></i> Sector 7G</span><span style="font-size: 0.85rem; background: rgba(255,51,102,0.2); padding: 0.2rem 0.5rem; border-radius: 4px;">Critical</span></div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;"><span class="text-yellow"><i class="fa-solid fa-location-crosshairs"></i> Downtown</span><span style="font-size: 0.85rem; background: rgba(255,183,3,0.2); padding: 0.2rem 0.5rem; border-radius: 4px;">Warning</span></div>
+                            <div style="display: flex; justify-content: space-between;"><span class="text-cyan"><i class="fa-solid fa-location-crosshairs"></i> Industrial</span><span style="font-size: 0.85rem; background: rgba(0,229,255,0.2); padding: 0.2rem 0.5rem; border-radius: 4px;">Stable</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispatches View -->
+            <div id="view-dispatches" class="dashboard-grid hidden" style="grid-template-columns: 1fr;">
+                <div class="glass-panel fade-in" style="padding: 2rem;">
+                    <h2 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">Live Unit Tracking</h2>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Dispatch Item 1 -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--accent-red);">
+                            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                                <div style="background: rgba(255,51,102,0.1); color: var(--accent-red); width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5rem;"><i class="fa-solid fa-truck-medical"></i></div>
+                                <div>
+                                    <h3 style="margin-bottom: 0.2rem;">Med-Evac Unit 42</h3>
+                                    <p style="color: var(--text-muted); font-size: 0.9rem;">Destination: Sector 7G Structural Collapse</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: var(--accent-yellow); font-weight: bold; margin-bottom: 0.4rem; font-size: 0.9rem;">EN ROUTE - ETA 3 MIN</div>
+                                <div style="width: 150px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;"><div style="width: 75%; height: 100%; background: var(--accent-yellow);"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Dispatch Item 2 -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #ff5722;">
+                            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                                <div style="background: rgba(255,87,34,0.1); color: #ff5722; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5rem;"><i class="fa-solid fa-fire"></i></div>
+                                <div>
+                                    <h3 style="margin-bottom: 0.2rem;">Fire Engine 9</h3>
+                                    <p style="color: var(--text-muted); font-size: 0.9rem;">Destination: Industrial District Chemical Fire</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: var(--accent-cyan); font-weight: bold; margin-bottom: 0.4rem; font-size: 0.9rem;">ON SCENE</div>
+                                <div style="width: 150px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;"><div style="width: 100%; height: 100%; background: var(--accent-cyan);"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Dispatch Item 3 -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #2196f3;">
+                            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                                <div style="background: rgba(33,150,243,0.1); color: #2196f3; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5rem;"><i class="fa-solid fa-shield-halved"></i></div>
+                                <div>
+                                    <h3 style="margin-bottom: 0.2rem;">Riot Control Alpha</h3>
+                                    <p style="color: var(--text-muted); font-size: 0.9rem;">Destination: Downtown Square</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: var(--accent-yellow); font-weight: bold; margin-bottom: 0.4rem; font-size: 0.9rem;">EN ROUTE - ETA 5 MIN</div>
+                                <div style="width: 150px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;"><div style="width: 40%; height: 100%; background: var(--accent-yellow);"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="view-analytics" class="dashboard-grid hidden" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="glass-panel fade-in" style="padding: 2rem;">
+                    <h3 style="margin-bottom: 1.5rem;">Average Response Time (Last 7 Days)</h3>
+                    <div style="display: flex; align-items: flex-end; gap: 1rem; height: 200px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                        <div style="flex: 1; background: var(--accent-cyan); height: 60%; border-radius: 4px 4px 0 0; opacity: 0.7;"></div>
+                        <div style="flex: 1; background: var(--accent-cyan); height: 50%; border-radius: 4px 4px 0 0; opacity: 0.7;"></div>
+                        <div style="flex: 1; background: var(--accent-cyan); height: 80%; border-radius: 4px 4px 0 0; opacity: 0.7;"></div>
+                        <div style="flex: 1; background: var(--accent-cyan); height: 40%; border-radius: 4px 4px 0 0; opacity: 0.7;"></div>
+                        <div style="flex: 1; background: var(--accent-cyan); height: 70%; border-radius: 4px 4px 0 0; opacity: 0.7;"></div>
+                        <div style="flex: 1; background: var(--accent-cyan); height: 30%; border-radius: 4px 4px 0 0; opacity: 0.7;"></div>
+                        <div style="flex: 1; background: var(--accent-red); height: 90%; border-radius: 4px 4px 0 0;" title="Today: Major Incident"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px; color: var(--text-muted); font-size: 0.8rem;">
+                        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span class="text-red" style="font-weight:bold;">Sun</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel fade-in" style="padding: 2rem;">
+                    <h3 style="margin-bottom: 2rem;">Incident Distribution by Type</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1.8rem;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 500;"><span>Medical Emergency</span><span class="text-red">45%</span></div>
+                            <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;"><div style="width: 45%; height: 100%; background: var(--accent-red); border-radius: 4px;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 500;"><span>Fire / Hazard</span><span style="color: #ff5722;">25%</span></div>
+                            <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;"><div style="width: 25%; height: 100%; background: #ff5722; border-radius: 4px;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 500;"><span>Police / Security</span><span style="color: #2196f3;">20%</span></div>
+                            <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;"><div style="width: 20%; height: 100%; background: #2196f3; border-radius: 4px;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 500;"><span>Search & Rescue</span><span class="text-yellow">10%</span></div>
+                            <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;"><div style="width: 10%; height: 100%; background: var(--accent-yellow); border-radius: 4px;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About View -->
+            <div id="view-about" class="dashboard-grid hidden">
+                <div class="glass-panel fade-in" style="grid-column: span 4; padding: 3rem; text-align: left;">
+                    <h2 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 1rem;">CrisisConnect: Accelerated Emergency Response</h2>
+                    <p style="color: var(--text-main); font-size: 1.15rem; line-height: 1.7; margin-bottom: 2.5rem;">
+                        During large-scale emergencies, dispatch centers are often overwhelmed by fragmented information, and citizens struggle to get immediate help. CrisisConnect bridges this gap with an AI-driven, real-time command center designed to save lives when seconds count.
+                    </p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <div style="background: rgba(255,255,255,0.03); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <h3 class="text-cyan" style="margin-bottom: 1rem; font-size: 1.4rem;"><i class="fa-solid fa-bullseye"></i> Primary Purpose</h3>
+                            <p style="color: var(--text-muted); line-height: 1.6;">To provide a centralized, highly resilient platform that accelerates emergency response times by intelligently aggregating, filtering, and visualizing citizen SOS signals in real-time. It turns chaos into actionable intelligence.</p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.03); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <h3 class="text-yellow" style="margin-bottom: 1rem; font-size: 1.4rem;"><i class="fa-solid fa-users"></i> How It Operates</h3>
+                            <p style="color: var(--text-muted); line-height: 1.6;"><strong>Citizens:</strong> Use the frictionless SOS portal to instantly broadcast their exact GPS location and crisis type without waiting in phone queues.<br><br><strong>First Responders:</strong> Use the Command Dashboard to monitor AI-verified hotspots and deploy resources.</p>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 3rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.8rem; font-size: 1.5rem;">Key Benefits & Impact</h3>
+                    <ul style="color: var(--text-muted); line-height: 1.8; margin-left: 1.5rem; font-size: 1.1rem;">
+                        <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text-main);">Reduced Response Latency:</strong> Direct digital reporting bypasses traditional call-center bottlenecks.</li>
+                        <li style="margin-bottom: 0.5rem;"><strong style="color: var(--text-main);">Data-Driven Triage:</strong> Automated severity assessment ensures critical situations are prioritized immediately.</li>
+                        <li><strong style="color: var(--text-main);">Enhanced Situational Awareness:</strong> The live tactical map provides first responders with a bird's-eye view of active crises, preventing resource overallocation.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="view-settings" class="dashboard-grid hidden" style="grid-template-columns: 1fr;">
+                <div class="glass-panel fade-in" style="padding: 3rem; max-width: 800px; margin: 0 auto; width: 100%;">
+                    <h2 style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">Command Center Settings</h2>
+                    
+                    <div style="margin-bottom: 3rem;">
+                        <h3 class="text-cyan" style="margin-bottom: 1.5rem;"><i class="fa-solid fa-microchip"></i> AI & Automation Engine</h3>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 8px;">
+                            <div>
+                                <h4 style="margin-bottom: 0.4rem; font-size: 1.1rem;">Auto-Triage Analysis</h4>
+                                <p style="color: var(--text-muted); font-size: 0.95rem;">Allow AI to automatically categorize and prioritize incoming civilian SOS reports.</p>
+                            </div>
+                            <label style="position: relative; display: inline-block; width: 50px; height: 28px;">
+                                <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
+                                <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--accent-cyan); transition: .4s; border-radius: 34px;">
+                                    <span style="position: absolute; content: ''; height: 20px; width: 20px; left: 26px; bottom: 4px; background-color: #000; transition: .4s; border-radius: 50%;"></span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 8px;">
+                            <div>
+                                <h4 style="margin-bottom: 0.4rem; font-size: 1.1rem;">Predictive Resource Allocation</h4>
+                                <p style="color: var(--text-muted); font-size: 0.95rem;">Use historical data to pre-deploy units to high-risk areas before incidents occur.</p>
+                            </div>
+                            <label style="position: relative; display: inline-block; width: 50px; height: 28px;">
+                                <input type="checkbox" style="opacity: 0; width: 0; height: 0;">
+                                <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.2); transition: .4s; border-radius: 34px;">
+                                    <span style="position: absolute; content: ''; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: #fff; transition: .4s; border-radius: 50%;"></span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-purple" style="margin-bottom: 1.5rem;"><i class="fa-solid fa-sliders"></i> Interface Preferences</h3>
+                        <div class="form-group" style="margin-bottom: 2rem;">
+                            <label class="form-label" style="margin-bottom: 0.8rem;">Critical Alert Notification Sound</label>
+                            <select class="form-control" style="appearance: none; background: rgba(0,0,0,0.2) url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" fill=\"white\" viewBox=\"0 0 16 16\"><path d=\"M8 11L3 6h10l-5 5z\"/></svg>') no-repeat right 1rem center; padding: 1rem;">
+                                <option>Standard Siren (Default)</option>
+                                <option>Subtle Pulse</option>
+                                <option>High-Priority Ping</option>
+                                <option>Muted</option>
+                            </select>
+                        </div>
+                        
+                        <button class="submit-btn" style="width: auto; padding: 1rem 2.5rem; font-size: 1rem; background: var(--accent-cyan); color: #000; box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3);">Save Preferences</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Action Button for Citizen reporting -->
+    <div class="fab-container">
+        <button class="sos-btn" id="open-sos-btn" title="Report Emergency (Citizen View)">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span style="font-size: 0.6rem; margin-top: 2px;">SOS</span>
+        </button>
+    </div>
+
+    <!-- SOS Modal -->
+    <div class="modal-overlay" id="sos-modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 class="text-red"><i class="fa-solid fa-tower-broadcast"></i> Emergency Broadcast</h2>
+                <button class="close-btn" id="close-sos-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Please provide details. Help will be dispatched immediately.</p>
+                
+                <form id="sos-form">
+                    <div class="form-group">
+                        <label class="form-label">Type of Emergency</label>
+                        <div class="emergency-types" id="emergency-type-selector">
+                            <div class="type-btn selected" data-type="medical">
+                                <i class="fa-solid fa-heart-pulse fa-2x"></i>
+                                <span>Medical</span>
+                            </div>
+                            <div class="type-btn" data-type="fire">
+                                <i class="fa-solid fa-fire fa-2x"></i>
+                                <span>Fire</span>
+                            </div>
+                            <div class="type-btn" data-type="police">
+                                <i class="fa-solid fa-shield-halved fa-2x"></i>
+                                <span>Police</span>
+                            </div>
+                            <div class="type-btn" data-type="rescue">
+                                <i class="fa-solid fa-person-drowning fa-2x"></i>
+                                <span>Rescue</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="selected-type" value="medical">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" class="form-control" id="location-input" placeholder="Enter location or use GPS..." value="Sector 7G, Downtown" required>
+                            <button type="button" class="map-btn" id="detect-location-btn" title="Detect GPS Location" style="width: auto; padding: 0 1rem; border-color: var(--accent-cyan); color: var(--accent-cyan); transition: all 0.3s;"><i class="fa-solid fa-location-crosshairs"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="description-input" placeholder="Briefly describe the situation..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fa-solid fa-paper-plane"></i> Broadcast SOS Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
